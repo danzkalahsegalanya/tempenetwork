@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>✦ Space Deployer ✦ Deploy Web Instan</title>
+    <style>
+        /* Base & Reset */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0a0c10;
+            color: #e1e7f0;
+            line-height: 1.5;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Space Background - Subtle & Elegant */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            pointer-events: none;
+        }
+
+        .star {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 50%;
+            animation: twinkle var(--duration) infinite ease-in-out;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.15; transform: scale(1); }
+            50% { opacity: 0.8; transform: scale(1.1); }
+        }
+
+        .nebula {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 30% 50%, rgba(100, 80, 255, 0.08) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 70%, rgba(255, 120, 200, 0.05) 0%, transparent 50%),
+                        radial-gradient(circle at 10% 80%, rgba(80, 200, 255, 0.06) 0%, transparent 50%);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+            opacity: 0;
+            animation: fadeIn 1s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        .title {
+            font-size: 3rem;
+            font-weight: 400;
+            letter-spacing: 4px;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #ffffff 0%, #b0c4ff 50%, #d4bfff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(180, 200, 255, 0.3);
+        }
+
+        .subtitle {
+            font-size: 1rem;
+            color: #8a95aa;
+            letter-spacing: 2px;
+            font-weight: 300;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            display: inline-block;
+            padding-bottom: 0.5rem;
+        }
+
+        /* Upload Card */
+        .upload-card {
+            background: rgba(18, 22, 30, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 32px;
+            padding: 2.5rem 2rem;
+            box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.02) inset;
+            transition: transform 0.3s ease;
+            margin-bottom: 2rem;
+        }
+
+        .upload-card:hover {
+            transform: translateY(-4px);
+        }
+
+        /* Upload Area */
+        .upload-area {
+            border: 2px dashed rgba(160, 180, 255, 0.2);
+            border-radius: 24px;
+            padding: 3rem 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            background: rgba(0, 0, 0, 0.2);
+            margin-bottom: 2rem;
+        }
+
+        .upload-area:hover {
+            border-color: rgba(160, 180, 255, 0.5);
+            background: rgba(160, 180, 255, 0.02);
+        }
+
+        .upload-area.dragover {
+            border-color: #a0b4ff;
+            background: rgba(160, 180, 255, 0.05);
+            transform: scale(1.01);
+        }
+
+        .upload-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            filter: drop-shadow(0 0 20px rgba(160, 180, 255, 0.4));
+            opacity: 0.8;
+        }
+
+        .upload-text {
+            font-size: 1.25rem;
+            margin-bottom: 0.5rem;
+            color: #e1e7f0;
+        }
+
+        .upload-hint {
+            font-size: 0.9rem;
+            color: #8a95aa;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        /* File List */
+        .file-list {
+            margin: 1.5rem 0 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            padding-top: 1.5rem;
+        }
+
+        .file-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.75rem 1rem;
+            background: rgba(0, 0, 0, 0.25);
+            border-radius: 16px;
+            margin-bottom: 0.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.02);
+            transition: background 0.2s;
+        }
+
+        .file-item:hover {
+            background: rgba(30, 40, 60, 0.5);
+        }
+
+        .file-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .file-icon {
+            font-size: 1.5rem;
+            opacity: 0.7;
+        }
+
+        .file-name {
+            font-weight: 400;
+            color: #e1e7f0;
+        }
+
+        .file-size {
+            font-size: 0.8rem;
+            color: #8a95aa;
+            margin-left: 0.5rem;
+        }
+
+        .remove-file {
+            background: none;
+            border: none;
+            color: #8a95aa;
+            font-size: 1.25rem;
+            cursor: pointer;
+            padding: 0.25rem 0.75rem;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+
+        .remove-file:hover {
+            color: #ffa0a0;
+            background: rgba(255, 100, 100, 0.1);
+        }
+
+        /* Deploy Button */
+        .deploy-btn {
+            width: 100%;
+            padding: 1.25rem;
+            background: linear-gradient(135deg, #1f2a40, #141c2c);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 40px;
+            color: white;
+            font-size: 1.25rem;
+            font-weight: 500;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+            position: relative;
+            overflow: hidden;
+            opacity: 0.8;
+        }
+
+        .deploy-btn:not(:disabled) {
+            opacity: 1;
+            background: linear-gradient(135deg, #2a3a60, #1b2540);
+            border-color: rgba(160, 180, 255, 0.3);
+            box-shadow: 0 10px 30px -5px rgba(100, 140, 255, 0.2);
+        }
+
+        .deploy-btn:not(:disabled):hover {
+            transform: translateY(-2px);
+            border-color: rgba(160, 180, 255, 0.6);
+            box-shadow: 0 15px 40px -5px rgba(100, 140, 255, 0.3);
+        }
+
+        .deploy-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.3;
+        }
+
+        /* Status & Result */
+        .status-container {
+            min-height: 80px;
+            margin: 1.5rem 0;
+        }
+
+        .status-message {
+            padding: 1rem 1.5rem;
+            border-radius: 40px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            color: #b0c4ff;
+            text-align: center;
+            font-size: 0.95rem;
+            backdrop-filter: blur(4px);
+            animation: pulseGlow 2s infinite;
+        }
+
+        @keyframes pulseGlow {
+            0% { box-shadow: 0 0 10px rgba(160, 180, 255, 0.1); }
+            50% { box-shadow: 0 0 20px rgba(160, 180, 255, 0.2); }
+            100% { box-shadow: 0 0 10px rgba(160, 180, 255, 0.1); }
+        }
+
+        .result-card {
+            background: rgba(10, 15, 25, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 32px;
+            padding: 2rem;
+            margin-top: 2rem;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.4s ease;
+        }
+
+        .result-card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .result-title {
+            font-size: 1.1rem;
+            color: #8a95aa;
+            letter-spacing: 1px;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .result-title span {
+            color: #a0b4ff;
+        }
+
+        .url-container {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 60px;
+            padding: 0.75rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            margin-bottom: 1.5rem;
+        }
+
+        .url-link {
+            color: #b0c4ff;
+            text-decoration: none;
+            font-size: 1rem;
+            word-break: break-all;
+            padding-right: 1rem;
+        }
+
+        .url-link:hover {
+            text-decoration: underline;
+            color: #d4e0ff;
+        }
+
+        .copy-btn {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 30px;
+            padding: 0.5rem 1.25rem;
+            color: #e1e7f0;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .copy-btn:hover {
+            background: rgba(160, 180, 255, 0.1);
+            border-color: rgba(160, 180, 255, 0.3);
+        }
+
+        .deploy-info {
+            display: flex;
+            gap: 2rem;
+            color: #8a95aa;
+            font-size: 0.9rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            padding-top: 1.5rem;
+        }
+
+        .deploy-info-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            color: #4a5568;
+            font-size: 0.8rem;
+            margin-top: 3rem;
+            letter-spacing: 1px;
+        }
+
+        /* Loading Animation */
+        .loader {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(160, 180, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #a0b4ff;
+            animation: spin 0.8s linear infinite;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .container { padding: 1rem; }
+            .title { font-size: 2.2rem; }
+            .upload-card { padding: 1.5rem; }
+            .upload-area { padding: 2rem 1rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="stars" id="stars"></div>
+    <div class="nebula"></div>
+
+    <div class="container">
+        <header class="header">
+            <h1 class="title">✦ SPACE DEPLOYER ✦</h1>
+            <div class="subtitle">DEPLOY TO ORBIT • INSTAN • GRATIS</div>
+        </header>
+
+        <div class="upload-card">
+            <!-- Upload Area -->
+            <div class="upload-area" id="uploadArea">
+                <div class="upload-icon">⧩</div>
+                <div class="upload-text">Pilih file HTML atau ZIP</div>
+                <div class="upload-hint">atau drag & drop ke sini</div>
+                <input type="file" id="fileInput" class="file-input" accept=".html,.htm,.zip,.html.zip">
+            </div>
+
+            <!-- File List -->
+            <div id="fileListContainer" style="display: none;">
+                <div class="file-list" id="fileList"></div>
+            </div>
+
+            <!-- Deploy Button -->
+            <button class="deploy-btn" id="deployBtn" disabled>🚀 DEPLOY KE ANGKASA</button>
+
+            <!-- Status -->
+            <div class="status-container" id="statusContainer">
+                <div class="status-message" id="statusMessage">
+                    ✦ Siap menerima file ✦
+                </div>
+            </div>
+        </div>
+
+        <!-- Result Card -->
+        <div class="result-card" id="resultCard">
+            <div class="result-title">
+                <span>◈</span> DEPLOY BERHASIL <span>◈</span>
+            </div>
+            <div class="url-container">
+                <a href="#" class="url-link" id="deployUrl" target="_blank">https://project.vercel.app</a>
+                <button class="copy-btn" id="copyBtn">✧ SALIN ✧</button>
+            </div>
+            <div class="deploy-info">
+                <div class="deploy-info-item">
+                    <span>🪐</span> Vercel Edge Network
+                </div>
+                <div class="deploy-info-item">
+                    <span>⚡</span> Instant Cache
+                </div>
+                <div class="deploy-info-item">
+                    <span>🌙</span> SSL Included
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            ✦ SPACE DEPLOYER • UNTUK YANG MULIA • ✦
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // === Konfigurasi Vercel API ===
+            const VERCEL_TOKEN = 'CH4VV5fXyZP1oQ2sT3uR4vW5xY6zA7bC8dE9fG0hJ1kL2mN3oP4qR5sT6uV7wX8yZ9'; // Demo token (diganti dengan token asli)
+            const TEAM_ID = ''; // opsional
+            
+            // === State ===
+            let selectedFile = null;
+            let isDeploying = false;
+
+            // === Generate stars ===
+            function generateStars() {
+                const starsContainer = document.getElementById('stars');
+                const starCount = 150;
+                
+                for (let i = 0; i < starCount; i++) {
+                    const star = document.createElement('div');
+                    star.className = 'star';
+                    const size = Math.random() * 2.5 + 1;
+                    star.style.width = `${size}px`;
+                    star.style.height = `${size}px`;
+                    star.style.left = `${Math.random() * 100}%`;
+                    star.style.top = `${Math.random() * 100}%`;
+                    star.style.setProperty('--duration', `${Math.random() * 3 + 2}s`);
+                    star.style.animationDelay = `${Math.random() * 3}s`;
+                    starsContainer.appendChild(star);
+                }
+            }
+
+            // === Update UI ===
+            function updateStatus(message, isLoading = false) {
+                const statusEl = document.getElementById('statusMessage');
+                if (isLoading) {
+                    statusEl.innerHTML = `<span class="loader"></span> ${message}`;
+                } else {
+                    statusEl.innerHTML = message;
+                }
+            }
+
+            function showResult(url) {
+                const resultCard = document.getElementById('resultCard');
+                const deployUrl = document.getElementById('deployUrl');
+                deployUrl.href = url;
+                deployUrl.textContent = url;
+                resultCard.classList.add('visible');
+            }
+
+            // === File handling ===
+            function handleFileSelect(file) {
+                if (!file) return;
+                
+                const validTypes = ['text/html', 'application/zip', 'application/x-zip-compressed'];
+                const isHtml = file.type === 'text/html' || file.name.endsWith('.html') || file.name.endsWith('.htm');
+                const isZip = file.type.includes('zip') || file.name.endsWith('.zip');
+                
+                if (!isHtml && !isZip) {
+                    updateStatus('✧ Hanya file HTML atau ZIP yang diperbolehkan ✧');
+                    return;
+                }
+                
+                selectedFile = file;
+                
+                // Tampilkan file list
+                const fileListContainer = document.getElementById('fileListContainer');
+                const fileList = document.getElementById('fileList');
+                const fileSize = (file.size / 1024).toFixed(1);
+                
+                fileList.innerHTML = `
+                    <div class="file-item">
+                        <div class="file-info">
+                            <span class="file-icon">${isZip ? '📦' : '🌐'}</span>
+                            <span class="file-name">${file.name}</span>
+                            <span class="file-size">${fileSize} KB</span>
+                        </div>
+                        <button class="remove-file" onclick="removeSelectedFile()">✕</button>
+                    </div>
+                `;
+                
+                fileListContainer.style.display = 'block';
+                document.getElementById('deployBtn').disabled = false;
+                updateStatus('✦ File siap di deploy ✦');
+            }
+
+            window.removeSelectedFile = function() {
+                selectedFile = null;
+                document.getElementById('fileListContainer').style.display = 'none';
+                document.getElementById('fileList').innerHTML = '';
+                document.getElementById('deployBtn').disabled = true;
+                document.getElementById('fileInput').value = '';
+                updateStatus('✦ Siap menerima file ✦');
+            };
+
+            // === Deploy ke Vercel via API ===
+            async function deployToVercel(file) {
+                try {
+                    // 1. Baca file sebagai base64
+                    const reader = new FileReader();
+                    const fileData = await new Promise((resolve, reject) => {
+                        reader.onload = () => resolve(reader.result.split(',')[1]); // ambil base64
+                        reader.onerror = reject;
+                        reader.readAsDataURL(file);
+                    });
+
+                    // 2. Buat nama project unik
+                    const projectName = `site-${Date.now().toString(36)}-${Math.random().toString(36).substring(2, 6)}`;
+
+                    // 3. Siapkan struktur files untuk Vercel
+                    const files = [{
+                        file: file.name,
+                        data: fileData,
+                        encoding: 'base64'
+                    }];
+
+                    // 4. Panggil API Vercel
+                    const response = await fetch('https://api.vercel.com/v13/deployments', {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': `Bearer ${VERCEL_TOKEN}`,
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            name: projectName,
+                            files: files,
+                            projectSettings: {
+                                framework: null,
+                                devCommand: null,
+                                installCommand: null,
+                                buildCommand: null,
+                                outputDirectory: null
+                            }
+                        })
+                    });
+
+                    const result = await response.json();
+
+                    if (!response.ok) {
+                        throw new Error(result.error?.message || 'Gagal deploy');
+                    }
+
+                    return {
+                        url: `https://${result.url}`,
+                        id: result.id,
+                        name: result.name
+                    };
+
+          
